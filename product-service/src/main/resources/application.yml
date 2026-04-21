@@ -1,0 +1,28 @@
+server:
+  port: 8082
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: product-service
+
+# Shared JWT secret is delivered via a Kubernetes Secret. The product service
+# only needs the verification key (same symmetric secret for HS256).
+jwt:
+  secret: ${JWT_SECRET:ZmFsbGJhY2staW5zZWN1cmUtZGV2LXNlY3JldC1kby1ub3QtdXNlLWluLXByb2Q=}
+  issuer: valignit-auth
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO

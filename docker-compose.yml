@@ -1,0 +1,38 @@
+# Compose file for local development / quick demo. In real deployment we use
+# Kubernetes manifests under ./k8s or the Helm chart under ./helm.
+services:
+  auth-service:
+    build: ./auth-service
+    image: valignit/auth-service:1.0.0
+    container_name: auth-service
+    environment:
+      # NOTE: base64 of "demo-secret-key-please-change-in-production-xxxxxxxx"
+      JWT_SECRET: ZGVtby1zZWNyZXQta2V5LXBsZWFzZS1jaGFuZ2UtaW4tcHJvZHVjdGlvbi14eHh4eHh4eA==
+      JWT_EXPIRATION_MS: "3600000"
+    ports:
+      - "8081:8081"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  product-service:
+    build: ./product-service
+    image: valignit/product-service:1.0.0
+    container_name: product-service
+    environment:
+      JWT_SECRET: ZGVtby1zZWNyZXQta2V5LXBsZWFzZS1jaGFuZ2UtaW4tcHJvZHVjdGlvbi14eHh4eHh4eA==
+    ports:
+      - "8082:8082"
+    depends_on:
+      - auth-service
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

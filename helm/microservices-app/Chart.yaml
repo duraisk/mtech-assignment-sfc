@@ -1,0 +1,12 @@
+apiVersion: v2
+name: microservices-app
+description: Auth + Product microservices with hardened security defaults
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+maintainers:
+  - name: Valignit
+keywords:
+  - microservices
+  - spring-boot
+  - security

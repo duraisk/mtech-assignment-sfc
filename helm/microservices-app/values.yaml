@@ -1,0 +1,65 @@
+# Default values for the microservices-app chart. Override per-environment
+# in values-dev.yaml / values-prod.yaml and pass via `helm install -f`.
+
+namespace: microservices
+
+# The JWT signing secret. In real deployments this MUST NOT be committed.
+# Use --set-file or a secret manager (SealedSecrets / External Secrets).
+jwt:
+  secret: ZGVtby1zZWNyZXQta2V5LXBsZWFzZS1jaGFuZ2UtaW4tcHJvZHVjdGlvbi14eHh4eHh4eA==
+  expirationMs: 3600000
+
+authService:
+  image:
+    repository: valignit/auth-service
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  port: 8081
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+productService:
+  image:
+    repository: valignit/product-service
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  port: 8082
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+# Shared pod security context applied to every workload in the chart.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  capabilities:
+    drop: ["ALL"]
+
+networkPolicies:
+  enabled: true
+
+ingress:
+  enabled: true
+  className: nginx
+  host: microservices.example.com
+  tlsSecret: microservices-tls

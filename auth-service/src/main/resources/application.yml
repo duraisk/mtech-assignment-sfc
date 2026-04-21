@@ -1,0 +1,30 @@
+server:
+  port: 8081
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: auth-service
+
+# JWT secret and expiration are loaded from environment variables
+# populated by Kubernetes Secrets at runtime (see k8s/secrets.yaml).
+jwt:
+  secret: ${JWT_SECRET:ZmFsbGJhY2staW5zZWN1cmUtZGV2LXNlY3JldC1kby1ub3QtdXNlLWluLXByb2Q=}
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}   # 1 hour
+  issuer: valignit-auth
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: INFO

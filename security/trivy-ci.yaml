@@ -1,0 +1,62 @@
+# GitHub Actions workflow snippet that runs Trivy on every PR and blocks the
+# merge on HIGH or CRITICAL findings. Drop this into .github/workflows/.
+name: container-security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # allow upload to GitHub Security tab
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build images
+        run: |
+          docker build -t valignit/auth-service:ci     ./auth-service
+          docker build -t valignit/product-service:ci  ./product-service
+
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.20.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+
+      - name: Trivy image scan - auth
+        uses: aquasecurity/trivy-action@0.20.0
+        with:
+          image-ref: valignit/auth-service:ci
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-auth.sarif
+
+      - name: Trivy image scan - product
+        uses: aquasecurity/trivy-action@0.20.0
+        with:
+          image-ref: valignit/product-service:ci
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-product.sarif
+
+      - name: Upload SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: .
